@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import type { SupportedAsset } from '../types'
 import { fallbackAssets } from '../data/mockMarket'
 
-const API_BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:8080'
+const API_BASE = import.meta.env.VITE_CHIPTHRONE_API_URL ?? import.meta.env.VITE_API_URL ?? 'http://localhost:8080'
 
 export function useSupportedAssets(): SupportedAsset[] {
   const [assets, setAssets] = useState<SupportedAsset[]>(fallbackAssets)

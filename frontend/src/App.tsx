@@ -7,7 +7,7 @@ import { WatchlistPicker } from './components/WatchlistPicker'
 import { useMarketData } from './hooks/useMarketData'
 import { useSupportedAssets } from './hooks/useSupportedAssets'
 import { compareMarketCap } from './lib/marketCap'
-import { fallbackAssets } from './data/mockMarket'
+import { demoKrxCompanies, fallbackAssets } from './data/mockMarket'
 import type { QuoteSlot } from './types'
 import { MAX_WATCHLIST, MIN_WATCHLIST, normalizeWatchlist } from './lib/watchlist.js'
 import { matchesAssetGroup, US_GROUPS } from './data/assetGroups'
@@ -45,7 +45,11 @@ function App() {
     name: assetByCode.get(code)?.name ?? code,
     company: snapshot.stocks.find((stock) => stock.code === code),
   })
-  const krxSlots = CORE_SYMBOLS.map(slotOf)
+  const liveKrxSlots = CORE_SYMBOLS.map(slotOf)
+  const isDemo = !liveKrxSlots.every((slot) => slot.company)
+  const krxSlots = isDemo
+    ? demoKrxCompanies.map((company) => ({ code: company.code, name: company.name, company }))
+    : liveKrxSlots
   const usSlots = symbols.filter((code) => assetByCode.get(code)?.market === 'US').map(slotOf)
   const visibleUsSlots = usSlots.filter((slot) => matchesAssetGroup(slot.code, filter))
   const [samsung, skHynix] = krxSlots
@@ -66,23 +70,25 @@ function App() {
 
   return (
     <div className="dashboard">
-      <Header updatedAt={snapshot.at} connection={connection} />
+      <Header updatedAt={isDemo ? '' : snapshot.at} connection={connection} />
       <main>
         <section data-testid="estimate-krx" aria-labelledby="krx-title">
           <div className="section-heading">
             <h1 id="krx-title">국내 반도체</h1>
-            <span>해외 파생 추정</span>
+            <span>{isDemo ? '시가총액 비교 데모' : '해외 파생 추정'}</span>
           </div>
+          {isDemo && <p className="watchlist-note" role="status">예시 데이터 · 실제 시세가 아닙니다. 연결되면 추정 시세로 자동 전환됩니다.</p>}
           <div className="domestic-quotes">
             {krxSlots.map((slot) => (
               <EstimateCompanyCard
                 key={slot.code}
                 slot={slot}
+                isDemo={isDemo}
                 isLeader={comparison?.leader.code === slot.code}
               />
             ))}
           </div>
-          <ReversalCalculator cmp={comparison} />
+          <ReversalCalculator cmp={comparison} isDemo={isDemo} />
         </section>
 
         <section data-testid="us-watchlist" className="us-watchlist" aria-labelledby="us-title">

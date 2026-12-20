@@ -1,4 +1,4 @@
-import type { MarketSnapshot, SupportedAsset } from '../types'
+import type { Company, MarketSnapshot, SupportedAsset } from '../types'
 
 export const fallbackAssets: SupportedAsset[] = [
   { code: '005930', name: '삼성전자', market: 'KRX' },
@@ -25,3 +25,20 @@ export const emptySnapshot: MarketSnapshot = {
   at: '',
   stocks: [],
 }
+
+// UI-only examples. Never merge these into the server snapshot or timestamp them.
+const demoCommon = {
+  changePct: 0, nxtClose: null, nxtCloseDate: null, sessionCloseUsd: null,
+  sessionCloseDate: null, market: 'KRX', source: 'HYPERLIQUID', status: 'ESTIMATE',
+} as const
+
+export const demoKrxCompanies: Company[] = [
+  {
+    ...demoCommon, code: '005930', name: '삼성전자', color: 'blue', logo: '/logos/samsung.svg',
+    price: 180_000, priceUsd: 120, sharesOutstanding: 5_800_000_000,
+  },
+  {
+    ...demoCommon, code: '000660', name: 'SK하이닉스', color: 'red', logo: '/logos/skhynix.svg',
+    price: 1_200_000, priceUsd: 800, sharesOutstanding: 730_000_000,
+  },
+]
