@@ -1,40 +1,31 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
+import { rollingDigits } from '../lib/rollingDigits'
 
-// 값이 바뀌면 이전 값에서 새 값으로 부드럽게 굴러가는(count-up) 숫자.
-export function AnimatedNumber({
-  value,
-  format,
-  className,
-}: {
-  value: number
-  format: (n: number) => string
-  className?: string
-}) {
-  const [display, setDisplay] = useState(value)
-  const prevRef = useRef(value)
+type Frame = { value: number; text: string; previous: string; direction: 'up' | 'down'; id: number }
 
-  useEffect(() => {
-    const from = prevRef.current
-    const to = value
-    if (from === to) return
+/** Roll only the changed digits. The accessible text always reports the latest quote. */
+export function AnimatedNumber({ value, format }: { value: number; format: (n: number) => string }) {
+  const text = format(value)
+  const [last, setLast] = useState<Frame>(() => ({ value, text, previous: text, direction: 'up', id: 0 }))
+  let frame = last
+  if (text !== last.text) {
+    frame = { value, text, previous: last.text, direction: value > last.value ? 'up' : 'down', id: last.id + 1 }
+    setLast(frame)
+  }
 
-    const duration = 500
-    const start = performance.now()
-    let raf = 0
-
-    const step = (now: number) => {
-      const t = Math.min(1, (now - start) / duration)
-      const eased = 1 - Math.pow(1 - t, 3) // easeOutCubic
-      setDisplay(from + (to - from) * eased)
-      if (t < 1) {
-        raf = requestAnimationFrame(step)
-      } else {
-        prevRef.current = to
-      }
-    }
-    raf = requestAnimationFrame(step)
-    return () => cancelAnimationFrame(raf)
-  }, [value])
-
-  return <span className={className}>{format(display)}</span>
+  return (
+    <span className="rolling-number">
+      <span className="rolling-number-reader">{text}</span>
+      <span aria-hidden="true">
+        {rollingDigits(text, frame.previous).map(({ char, outgoing }, i) => outgoing === undefined
+          ? <span key={i}>{char}</span>
+          : (
+            <span className="rolling-digit" key={`${i}-${frame.id}`} data-direction={frame.direction}>
+              <span className="rolling-digit-new">{char}</span>
+              <span className="rolling-digit-old">{outgoing}</span>
+            </span>
+          ))}
+      </span>
+    </span>
+  )
 }
