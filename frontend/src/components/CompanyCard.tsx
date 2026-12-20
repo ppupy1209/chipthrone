@@ -38,7 +38,7 @@ function Divergence({ company }: { company: Company }) {
   )
 }
 
-export function EstimateCompanyCard({ slot, isLeader }: { slot: QuoteSlot; isLeader: boolean }) {
+export function EstimateCompanyCard({ slot, isLeader, isDemo = false }: { slot: QuoteSlot; isLeader: boolean; isDemo?: boolean }) {
   const { code, name, company } = slot
   return (
     <article
@@ -49,14 +49,14 @@ export function EstimateCompanyCard({ slot, isLeader }: { slot: QuoteSlot; isLea
     >
       <div className="company-heading">
         <h2>{name}</h2>
-        {isLeader ? <span className="leader-label">현재 1위</span> : <span className="stock-code">{code}</span>}
+        {isLeader ? <span className="leader-label">{isDemo ? '예시 1위' : '현재 1위'}</span> : <span className="stock-code">{code}</span>}
       </div>
       <p className={`domestic-price${company ? '' : ' pending-quote'}`}>
         <span>{company ? formatPrice(company.price) : '—'}</span><small>원</small>
       </p>
       <p className="secondary-price">{company ? `≈ ${formatUsdAmount(company.priceUsd)}` : '시세를 받는 중'}</p>
       <div className="domestic-cap">
-        <span>추정 시가총액</span>
+        <span>{isDemo ? '예시 시가총액' : '추정 시가총액'}</span>
         <strong>{company ? formatCap(marketCap(company)) : '—'}</strong>
       </div>
     </article>

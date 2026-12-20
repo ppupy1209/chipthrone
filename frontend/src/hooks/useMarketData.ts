@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import type { Company, MarketSnapshot, StreamConnection } from '../types'
 import { emptySnapshot } from '../data/mockMarket'
 
-const API_BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:8080'
+const API_BASE = import.meta.env.VITE_CHIPTHRONE_API_URL ?? import.meta.env.VITE_API_URL ?? 'http://localhost:8080'
 
 const META: Record<string, Pick<Company, 'color' | 'logo'>> = {
   '005930': { color: 'blue', logo: '/logos/samsung.svg' },

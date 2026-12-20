@@ -4,7 +4,7 @@ import type { Comparison } from '../lib/marketCap'
 import { formatCap, formatPrice, simulateReversal } from '../lib/marketCap'
 import { brandColor } from '../lib/brandColor'
 
-export function ReversalCalculator({ cmp }: { cmp: Comparison | null }) {
+export function ReversalCalculator({ cmp, isDemo = false }: { cmp: Comparison | null; isDemo?: boolean }) {
   const [increasePct, setIncreasePct] = useState(0)
   if (!cmp) {
     return (
@@ -49,9 +49,9 @@ export function ReversalCalculator({ cmp }: { cmp: Comparison | null }) {
         <span>{tied ? '주가가 움직이면 순위가 달라질 수 있습니다' : `${cmp.challenger.name} +${needPct.toFixed(1)}% 상승 시 역전`}</span>
       </div>
       <details className="reversal-details">
-        <summary className="control-button">계산해 보기 <span className="chevron" aria-hidden="true" /></summary>
+        <summary className="control-button">{isDemo ? '예시로 계산해 보기' : '계산해 보기'} <span className="chevron" aria-hidden="true" /></summary>
         <section className="reversal-calculator" aria-labelledby="reversal-title">
-          <div className="calculator-heading"><h3 id="reversal-title">왕좌가 바뀌려면</h3><span>{cmp.leader.name} 가격 고정</span></div>
+          <div className="calculator-heading"><h3 id="reversal-title">{isDemo ? '왕좌가 바뀌려면 · 예시 데이터' : '왕좌가 바뀌려면'}</h3><span>{cmp.leader.name} 가격 고정</span></div>
           <div className="calculator-target">
             <div><p>{cmp.challenger.name}</p><strong>+{needPct.toFixed(1)}<small>%</small></strong><span>상승하면 추정 시가총액이 같아집니다.</span></div>
             <div><p>동률 기준 추정가</p><b>{formatPrice(cmp.reversalPrice)}<small>원</small></b><span>현재보다 약 +{formatPrice(Math.max(0, cmp.reversalPrice - cmp.challenger.price))}원</span></div>
