@@ -93,6 +93,41 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
 .domestic-cap strong { color: var(--company-color); font-size: 18px; font-weight: 570; letter-spacing: -.025em; white-space: nowrap; }
 .pending-quote { color: var(--muted); }
 
+.rolling-number-reader {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  user-select: none;
+}
+.rolling-digit {
+  --roll-enter: 100%;
+  --roll-exit: -100%;
+  position: relative;
+  display: inline-block;
+  overflow: clip;
+  vertical-align: baseline;
+}
+.rolling-digit[data-direction="down"] {
+  --roll-enter: -100%;
+  --roll-exit: 100%;
+}
+.rolling-digit-new { display: block; animation: quote-roll-in 320ms cubic-bezier(.22, .61, .36, 1) both; }
+.rolling-digit-old { position: absolute; inset: 0; animation: quote-roll-out 320ms cubic-bezier(.22, .61, .36, 1) both; user-select: none; }
+@keyframes quote-roll-in {
+  from { transform: translateY(var(--roll-enter)); }
+}
+@keyframes quote-roll-out {
+  to { transform: translateY(var(--roll-exit)); visibility: hidden; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rolling-digit-new { animation: none; }
+  .rolling-digit-old { display: none; }
+}
+
+
 .reversal-comparison { --samsung-color: var(--samsung-light); --hynix-color: var(--hynix-light); margin-top: 24px; }
 .dark .reversal-comparison { --samsung-color: var(--samsung-dark); --hynix-color: var(--hynix-dark); }
 .share-labels { display: flex; justify-content: space-between; gap: 16px; color: var(--muted); font-size: 12px; }

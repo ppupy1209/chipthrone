@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react'
+import { AnimatedNumber } from './AnimatedNumber'
 import type { Company, QuoteCurrency, QuoteSlot } from '../types'
 import { brandColor, brandForeground } from '../lib/brandColor'
 import {
@@ -52,7 +53,7 @@ export function EstimateCompanyCard({ slot, isLeader, isDemo = false }: { slot: 
         {isLeader ? <span className="leader-label">{isDemo ? '예시 1위' : '현재 1위'}</span> : <span className="stock-code">{code}</span>}
       </div>
       <p className={`domestic-price${company ? '' : ' pending-quote'}`}>
-        <span>{company ? formatPrice(company.price) : '—'}</span><small>원</small>
+        {company && !isDemo ? <AnimatedNumber value={company.price} format={formatPrice} /> : <span>{company ? formatPrice(company.price) : '—'}</span>}<small>원</small>
       </p>
       <p className="secondary-price">{company ? `≈ ${formatUsdAmount(company.priceUsd)}` : '시세를 받는 중'}</p>
       <div className="domestic-cap">
@@ -79,7 +80,13 @@ export function UsCompanyCard({ slot, currency }: { slot: QuoteSlot; currency: Q
       <div className="us-price-row">
         <div className="us-price-stack">
           <p className={`us-price${company ? '' : ' pending-quote'}`}>
-            {company ? currency === 'USD' ? formatUsdAmount(company.priceUsd) : formatPrice(company.price) : '—'}
+            {company ? (
+              <AnimatedNumber
+                key={currency}
+                value={currency === 'USD' ? company.priceUsd : company.price}
+                format={currency === 'USD' ? formatUsdAmount : formatPrice}
+              />
+            ) : '—'}
             {currency === 'KRW' && <small>원</small>}
           </p>
           <p className="secondary-price">
