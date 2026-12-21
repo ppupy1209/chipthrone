@@ -1,9 +1,7 @@
 name: Uptime Monitor
 
-# EC2 바깥(GitHub 러너)에서 서비스 두 진입점을 주기적으로 찔러
-# 다운되면 Slack으로 알린다. EC2/Vercel 자원은 전혀 쓰지 않는다.
-#   - API(백엔드, EC2):   api.chipthrone.com/api/health
-#   - 프론트 도어(Vercel): www.chipthrone.com  ← DNS/SSL/CDN 등 백엔드 핑이 못 보는 사각지대
+# GitHub 러너에서 Render API와 Vercel 프론트의 응답을 별도로 검증하고,
+# 재시도 후에도 실패하면 Slack으로 알린다.
 # (스케줄 워크플로는 기본 브랜치에서만 동작 — main 머지 후부터 실행)
 
 on:
@@ -25,7 +23,7 @@ jobs:
     name: 헬스체크(API+프론트) → 실패 시 Slack 알림
     runs-on: ubuntu-latest
     env:
-      API_URL: https://api.chipthrone.com/api/health
+      API_URL: https://chipthrone-api.onrender.com/actuator/health/readiness
       WEB_URL: https://www.chipthrone.com
     steps:
       - name: 두 진입점 확인 (각 3회 재시도로 일시 장애 거르기)
