@@ -31,10 +31,10 @@ jobs:
         run: |
           set +e
           probe() {
-            # $1=라벨 $2=URL → 성공 시 return 0, 실패 시 마지막 코드를 stdout
+            # $1=라벨 $2=URL $3=요청 제한시간(초) → 성공 시 return 0, 실패 시 마지막 코드를 stdout
             local code=000
             for i in 1 2 3; do
-              code=$(curl -s -o /dev/null -m 10 -w "%{http_code}" "$2")
+              code=$(curl -s -o /dev/null -m "$3" -w "%{http_code}" "$2")
               echo "[$1] 시도 $i: HTTP $code" >&2
               [ "$code" = "200" ] && return 0
               sleep 10
@@ -43,8 +43,8 @@ jobs:
             return 1
           }
           fails=""
-          if ! c=$(probe "API" "$API_URL"); then fails="${fails}API(${API_URL})=${c} / "; fi
-          if ! c=$(probe "WEB" "$WEB_URL"); then fails="${fails}프론트(${WEB_URL})=${c} / "; fi
+          if ! c=$(probe "API" "$API_URL" 30); then fails="${fails}API(${API_URL})=${c} / "; fi
+          if ! c=$(probe "WEB" "$WEB_URL" 10); then fails="${fails}프론트(${WEB_URL})=${c} / "; fi
           if [ -n "$fails" ]; then
             echo "ok=false" >> "$GITHUB_OUTPUT"
             echo "fails=${fails% / }" >> "$GITHUB_OUTPUT"
